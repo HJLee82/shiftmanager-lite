@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import WeeklySchedule from "@/components/schedule/WeeklySchedule";
 import WeekNavigation from "@/components/schedule/WeekNavigation";
+import ScheduleExportButton from "@/components/schedule/ScheduleExportButton";
 import { mockShifts, getMondayOfWeek, formatWeekRange } from "@/lib/mockData";
 
 export default function SchedulePage() {
   const [weekStart, setWeekStart] = useState(() => getMondayOfWeek(new Date()));
   const monthLabel = new Date().toLocaleString("default", { month: "long" });
+  const scheduleRef = useRef<HTMLDivElement>(null);
 
   function goToPrevWeek() {
     const prev = new Date(weekStart);
@@ -46,7 +48,16 @@ export default function SchedulePage() {
         onToday={goToToday}
       />
 
-      <WeeklySchedule weekStart={weekStart} shifts={mockShifts} />
+      {/* 캡처 대상 영역 */}
+      <div ref={scheduleRef}>
+        <WeeklySchedule weekStart={weekStart} shifts={mockShifts} />
+      </div>
+
+      {/* 하단 버튼 */}
+      <ScheduleExportButton
+        targetRef={scheduleRef}
+        weekRange={formatWeekRange(weekStart)}
+      />
     </div>
   );
 }
