@@ -35,6 +35,10 @@ export default function DailySchedulePage() {
   const { dayName, formatted } = getDateInfo(date);
   const settings = loadSettings();
 
+  // Store closure 체크
+  const storeClosure = settings.unavailableDates?.find((d) => d.date === date);
+  const isStoreClosed = !!storeClosure;
+
   const [shifts, setShifts] = useState<Shift[]>(mockShifts);
   const [isEditing, setIsEditing] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -91,7 +95,6 @@ export default function DailySchedulePage() {
   }
 
   function handleAddShift() {
-    // 인라인 편집 중인지 체크 - DailySchedule 내부에서 관리되므로 여기선 addError만
     setAddError("");
     setShowAddForm(true);
     setSelectedEmployeeId("");
@@ -142,43 +145,58 @@ export default function DailySchedulePage() {
           <h1 className="text-2xl font-bold text-gray-800">{formatted}</h1>
         </div>
         <div className="flex gap-3">
-          <button
-            onClick={handleCopyPrevWeek}
-            className="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 text-sm"
-          >
-            Copy Previous Week
-          </button>
-          {isEditing ? (
+          {!isStoreClosed && (
             <>
               <button
-                onClick={() => {
-                  if (showAddForm) {
-                    setAddError("Please save or cancel the current form first.");
-                    return;
-                  }
-                  handleAddShift();
-                }}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                onClick={handleCopyPrevWeek}
+                className="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 text-sm"
               >
-                + Add Shift
+                Copy Previous Week
               </button>
-              <button
-                onClick={() => { setIsEditing(false); handleCancelAdd(); }}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
-              >
-                Done
-              </button>
+              {isEditing ? (
+                <>
+                  <button
+                    onClick={() => {
+                      if (showAddForm) {
+                        setAddError("Please save or cancel the current form first.");
+                        return;
+                      }
+                      handleAddShift();
+                    }}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                  >
+                    + Add Shift
+                  </button>
+                  <button
+                    onClick={() => { setIsEditing(false); handleCancelAdd(); }}
+                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+                  >
+                    Done
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+                >
+                  Edit
+                </button>
+              )}
             </>
-          ) : (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
-            >
-              Edit
-            </button>
           )}
         </div>
       </div>
+
+      {/* Store Closure Banner */}
+      {isStoreClosed && (
+        <div className="bg-red-50 border border-red-200 rounded-lg px-5 py-4 flex items-center gap-3">
+          <span className="text-red-500 text-xl">🚫</span>
+          <div>
+            <p className="text-sm font-semibold text-red-600">Store Closed</p>
+            <p className="text-xs text-red-400">Reason: {storeClosure.reason}</p>
+          </div>
+        </div>
+      )}
 
       {/* Add error */}
       {addError && (
@@ -186,7 +204,7 @@ export default function DailySchedulePage() {
       )}
 
       {/* Add Shift Form */}
-      {showAddForm && (
+      {showAddForm && !isStoreClosed && (
         <section className="bg-white border border-gray-200 rounded-lg p-4 space-y-4">
           <h2 className="text-sm font-semibold text-gray-700">Add Shift</h2>
 
@@ -199,7 +217,6 @@ export default function DailySchedulePage() {
             onSelect={setSelectedEmployeeId}
           />
 
-          {/* Shift 선택 */}
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1">Shift</label>
             <select
@@ -233,16 +250,19 @@ export default function DailySchedulePage() {
         </section>
       )}
 
-      <DailySchedule
-        date={date}
-        shifts={shifts}
-        isEditing={isEditing}
-        availableEmployees={availableEmployees}
-        otherEmployees={otherEmployees}
-        unavailableEmployees={unavailableEmployees}
-        onSaveEdit={handleSaveEdit}
-        onDelete={handleDelete}
-      />
+      {/* Daily Schedule - 닫힌 날엔 표시 안 함 */}
+      {!isStoreClosed && (
+        <DailySchedule
+          date={date}
+          shifts={shifts}
+          isEditing={isEditing}
+          availableEmployees={availableEmployees}
+          otherEmployees={otherEmployees}
+          unavailableEmployees={unavailableEmployees}
+          onSaveEdit={handleSaveEdit}
+          onDelete={handleDelete}
+        />
+      )}
     </div>
   );
 }

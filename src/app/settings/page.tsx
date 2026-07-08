@@ -8,9 +8,11 @@ import {
   DAYS_OF_WEEK,
   type StoreSettings,
   type DayOfWeek,
+  type StoreUnavailableDate,
 } from "@/lib/settingsStore";
 import { useStore } from "@/context/StoreContext";
 import StoreSelector from "@/components/StoreSelector";
+import StoreUnavailabilitySection from "@/components/StoreUnavailabilitySection";
 
 export default function SettingsPage() {
   const { selectedStore } = useStore();
@@ -58,6 +60,10 @@ export default function SettingsPage() {
         s.id === id ? { ...s, [field]: value } : s
       ),
     }));
+  }
+
+  function handleUnavailableDates(dates: StoreUnavailableDate[]) {
+    setSettings((prev) => ({ ...prev, unavailableDates: dates }));
   }
 
   function parseHour(value: string): string {
@@ -249,6 +255,12 @@ export default function SettingsPage() {
           );
         })}
       </section>
+
+      {/* Store Unavailability */}
+      <StoreUnavailabilitySection
+        unavailableDates={settings.unavailableDates}
+        onChange={handleUnavailableDates}
+      />
 
       {/* Save Button */}
       <button

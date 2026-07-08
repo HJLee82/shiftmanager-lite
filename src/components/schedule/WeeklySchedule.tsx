@@ -118,7 +118,7 @@ export default function WeeklySchedule({
 
   function handleCopyPrevWeek() {
     const newShifts = [...shifts];
-    
+
     weekDates.forEach((date) => {
       const dateStr = formatDate(date);
       const prevDate = getPrevWeekSameDay(dateStr);
@@ -130,7 +130,6 @@ export default function WeeklySchedule({
           date: dateStr,
         }));
 
-      // 해당 날짜 기존 shifts 제거하고 복사된 shifts 추가
       const filtered = newShifts.filter((s) => s.date !== dateStr);
       filtered.push(...prevDayShifts);
       newShifts.splice(0, newShifts.length, ...filtered);
@@ -145,7 +144,7 @@ export default function WeeklySchedule({
       {inlineEdit && (
         <div className="flex justify-end gap-3">
           <button
-            onClick={() => handleCopyPrevWeek() }
+            onClick={() => handleCopyPrevWeek()}
             className="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 text-sm"
           >
             Copy Previous Week
@@ -179,9 +178,13 @@ export default function WeeklySchedule({
           const availEmps = availableEmployeesByDate?.(dateStr) ?? [];
           const otherEmps = otherEmployeesByDate?.(dateStr) ?? [];
           const unavailEmps = unavailableEmployeesByDate?.(dateStr) ?? [];
+          const closure = settings.unavailableDates?.find((d) => d.date === dateStr);
+          const isStoreClosed = !!closure;
 
           const dayCard = (
-            <div className="bg-white border border-gray-200 rounded-xl p-2 flex flex-col gap-0 overflow-hidden">
+            <div className={`border rounded-xl p-2 flex flex-col gap-0 overflow-hidden ${
+              isStoreClosed ? "bg-red-50 border-red-200" : "bg-white border-gray-200"
+            }`}>
               {/* Day header */}
               <div className={`text-xs font-semibold text-center py-1 rounded-lg mb-1 ${
                 isToday ? "bg-blue-600 text-white" : "text-gray-500"
@@ -189,187 +192,195 @@ export default function WeeklySchedule({
                 {formatHeader(date)}
               </div>
 
-              {/* Morning section */}
-              <div className="border-t border-gray-100 pt-1 pb-2 space-y-1 min-h-24">
-                <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs text-gray-300 font-medium">Morning</p>
-                  {inlineEdit && isEditing && (
-                    <button
-                      onClick={() => {
-                        if (editingShiftId) { setAddError("Please save or cancel the current edit first."); return; }
-                        setAddError("");
-                        setShowAddFormDate(dateStr + "-morning");
-                        setSelectedEmployeeId("");
-                      }}
-                      className="text-xs text-green-600 hover:text-green-700"
-                    >
-                      + Add
-                    </button>
-                  )}
+              {isStoreClosed ? (
+                <div className="flex flex-col items-center justify-center py-6 space-y-1">
+                  <span className="text-red-400 text-lg">🚫</span>
+                  <p className="text-xs font-medium text-red-500">Store Closed</p>
+                  <p className="text-xs text-red-300">{closure?.reason}</p>
                 </div>
-
-                {/* Add form - morning */}
-                {inlineEdit && showAddFormDate === dateStr + "-morning" && (
-                  <div className="space-y-2 mb-2">
-                    <ShiftEmployeeSelector
-                      availableEmployees={availEmps}
-                      otherEmployees={otherEmps}
-                      unavailableEmployees={unavailEmps}
-                      selectedEmployeeId={selectedEmployeeId}
-                      assignedEmployeeNames={assignedNames}
-                      onSelect={setSelectedEmployeeId}
-                    />
-                    <select
-                      value={selectedShiftId}
-                      onChange={(e) => setSelectedShiftId(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
-                    >
-                      {settings.shifts.filter((s) => s.end === "break time").map((s) => (
-                        <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
-                      ))}
-                    </select>
-                    <div className="flex gap-1">
-                      <button onClick={() => handleSaveAdd(dateStr)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Add</button>
-                      <button onClick={() => { setShowAddFormDate(null); setAddError(""); }} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+              ) : (
+                <>
+                  {/* Morning section */}
+                  <div className="border-t border-gray-100 pt-1 pb-2 space-y-1 min-h-24">
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-xs text-gray-300 font-medium">Morning</p>
+                      {inlineEdit && isEditing && (
+                        <button
+                          onClick={() => {
+                            if (editingShiftId) { setAddError("Please save or cancel the current edit first."); return; }
+                            setAddError("");
+                            setShowAddFormDate(dateStr + "-morning");
+                            setSelectedEmployeeId("");
+                          }}
+                          className="text-xs text-green-600 hover:text-green-700"
+                        >
+                          + Add
+                        </button>
+                      )}
                     </div>
-                  </div>
-                )}
 
-                {morningShifts.map((shift) => (
-                  inlineEdit && isEditing && editingShiftId === shift.id ? (
-                    <div key={shift.id} className="bg-gray-50 border border-gray-200 rounded-lg p-2 space-y-2">
-                      <ShiftEmployeeSelector
-                        availableEmployees={availEmps}
-                        otherEmployees={otherEmps}
-                        unavailableEmployees={unavailEmps}
-                        selectedEmployeeId={selectedEmployeeId || availEmps.find((e) => e.name === shift.employeeName)?.id || ""}
-                        assignedEmployeeNames={assignedNames.filter((n) => n !== shift.employeeName)}
-                        onSelect={setSelectedEmployeeId}
-                      />
-                      <select
-                        value={selectedShiftId}
-                        onChange={(e) => setSelectedShiftId(e.target.value)}
-                        className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
-                      >
-                        {settings.shifts.map((s) => (
-                          <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
-                        ))}
-                      </select>
-                      <div className="flex gap-1">
-                        <button onClick={() => handleSaveEdit(shift.id, selectedEmployeeId, selectedShiftId)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Save</button>
-                        <button onClick={() => setEditingShiftId(null)} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+                    {inlineEdit && showAddFormDate === dateStr + "-morning" && (
+                      <div className="space-y-2 mb-2">
+                        <ShiftEmployeeSelector
+                          availableEmployees={availEmps}
+                          otherEmployees={otherEmps}
+                          unavailableEmployees={unavailEmps}
+                          selectedEmployeeId={selectedEmployeeId}
+                          assignedEmployeeNames={assignedNames}
+                          onSelect={setSelectedEmployeeId}
+                        />
+                        <select
+                          value={selectedShiftId}
+                          onChange={(e) => setSelectedShiftId(e.target.value)}
+                          className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
+                        >
+                          {settings.shifts.filter((s) => s.end === "break time").map((s) => (
+                            <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
+                          ))}
+                        </select>
+                        <div className="flex gap-1">
+                          <button onClick={() => handleSaveAdd(dateStr)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Add</button>
+                          <button onClick={() => { setShowAddFormDate(null); setAddError(""); }} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <ShiftCard
-                      key={shift.id}
-                      employeeName={shift.employeeName}
-                      time={shift.time}
-                      type="morning"
-                      onEdit={inlineEdit && isEditing ? () => {
-                        if (showAddFormDate) { setAddError("Please save or cancel the current form first."); return; }
-                        setAddError("");
-                        setEditingShiftId(shift.id);
-                        setSelectedEmployeeId("");
-                        setSelectedShiftId(settings.shifts[0]?.id ?? "");
-                      } : undefined}
-                      onDelete={inlineEdit && isEditing ? () => handleDelete(shift.id) : undefined}
-                    />
-                  )
-                ))}
-                {morningShifts.length === 0 && <p className="text-xs text-gray-200 text-center py-2">-</p>}
-              </div>
+                    )}
 
-              {/* Night section */}
-              <div className="border-t border-gray-100 pt-1 pb-1 space-y-1 min-h-24">
-                <div className="flex items-center justify-between mb-1">
-                  <p className="text-xs text-gray-300 font-medium">Night</p>
-                  {inlineEdit && isEditing && (
-                    <button
-                      onClick={() => {
-                        if (editingShiftId) { setAddError("Please save or cancel the current edit first."); return; }
-                        setAddError("");
-                        setShowAddFormDate(dateStr + "-night");
-                        setSelectedEmployeeId("");
-                      }}
-                      className="text-xs text-green-600 hover:text-green-700"
-                    >
-                      + Add
-                    </button>
-                  )}
-                </div>
-
-                {/* Add form - night */}
-                {inlineEdit && showAddFormDate === dateStr + "-night" && (
-                  <div className="space-y-2 mb-2">
-                    <ShiftEmployeeSelector
-                      availableEmployees={availEmps}
-                      otherEmployees={otherEmps}
-                      unavailableEmployees={unavailEmps}
-                      selectedEmployeeId={selectedEmployeeId}
-                      assignedEmployeeNames={assignedNames}
-                      onSelect={setSelectedEmployeeId}
-                    />
-                    <select
-                      value={selectedShiftId}
-                      onChange={(e) => setSelectedShiftId(e.target.value)}
-                      className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
-                    >
-                      {settings.shifts.filter((s) => s.end === "closing").map((s) => (
-                        <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
-                      ))}
-                    </select>
-                    <div className="flex gap-1">
-                      <button onClick={() => handleSaveAdd(dateStr)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Add</button>
-                      <button onClick={() => { setShowAddFormDate(null); setAddError(""); }} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
-                    </div>
+                    {morningShifts.map((shift) => (
+                      inlineEdit && isEditing && editingShiftId === shift.id ? (
+                        <div key={shift.id} className="bg-gray-50 border border-gray-200 rounded-lg p-2 space-y-2">
+                          <ShiftEmployeeSelector
+                            availableEmployees={availEmps}
+                            otherEmployees={otherEmps}
+                            unavailableEmployees={unavailEmps}
+                            selectedEmployeeId={selectedEmployeeId || availEmps.find((e) => e.name === shift.employeeName)?.id || ""}
+                            assignedEmployeeNames={assignedNames.filter((n) => n !== shift.employeeName)}
+                            onSelect={setSelectedEmployeeId}
+                          />
+                          <select
+                            value={selectedShiftId}
+                            onChange={(e) => setSelectedShiftId(e.target.value)}
+                            className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
+                          >
+                            {settings.shifts.map((s) => (
+                              <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
+                            ))}
+                          </select>
+                          <div className="flex gap-1">
+                            <button onClick={() => handleSaveEdit(shift.id, selectedEmployeeId, selectedShiftId)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Save</button>
+                            <button onClick={() => setEditingShiftId(null)} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <ShiftCard
+                          key={shift.id}
+                          employeeName={shift.employeeName}
+                          time={shift.time}
+                          type="morning"
+                          onEdit={inlineEdit && isEditing ? () => {
+                            if (showAddFormDate) { setAddError("Please save or cancel the current form first."); return; }
+                            setAddError("");
+                            setEditingShiftId(shift.id);
+                            setSelectedEmployeeId("");
+                            setSelectedShiftId(settings.shifts[0]?.id ?? "");
+                          } : undefined}
+                          onDelete={inlineEdit && isEditing ? () => handleDelete(shift.id) : undefined}
+                        />
+                      )
+                    ))}
+                    {morningShifts.length === 0 && <p className="text-xs text-gray-200 text-center py-2">-</p>}
                   </div>
-                )}
 
-                {nightShifts.map((shift) => (
-                  inlineEdit && isEditing && editingShiftId === shift.id ? (
-                    <div key={shift.id} className="bg-gray-50 border border-gray-200 rounded-lg p-2 space-y-2">
-                      <ShiftEmployeeSelector
-                        availableEmployees={availEmps}
-                        otherEmployees={otherEmps}
-                        unavailableEmployees={unavailEmps}
-                        selectedEmployeeId={selectedEmployeeId || otherEmps.find((e) => e.name === shift.employeeName)?.id || ""}
-                        assignedEmployeeNames={assignedNames.filter((n) => n !== shift.employeeName)}
-                        onSelect={setSelectedEmployeeId}
-                      />
-                      <select
-                        value={selectedShiftId}
-                        onChange={(e) => setSelectedShiftId(e.target.value)}
-                        className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
-                      >
-                        {settings.shifts.map((s) => (
-                          <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
-                        ))}
-                      </select>
-                      <div className="flex gap-1">
-                        <button onClick={() => handleSaveEdit(shift.id, selectedEmployeeId, selectedShiftId)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Save</button>
-                        <button onClick={() => setEditingShiftId(null)} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
-                      </div>
+                  {/* Night section */}
+                  <div className="border-t border-gray-100 pt-1 pb-1 space-y-1 min-h-24">
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-xs text-gray-300 font-medium">Night</p>
+                      {inlineEdit && isEditing && (
+                        <button
+                          onClick={() => {
+                            if (editingShiftId) { setAddError("Please save or cancel the current edit first."); return; }
+                            setAddError("");
+                            setShowAddFormDate(dateStr + "-night");
+                            setSelectedEmployeeId("");
+                          }}
+                          className="text-xs text-green-600 hover:text-green-700"
+                        >
+                          + Add
+                        </button>
+                      )}
                     </div>
-                  ) : (
-                    <ShiftCard
-                      key={shift.id}
-                      employeeName={shift.employeeName}
-                      time={shift.time}
-                      type="night"
-                      onEdit={inlineEdit && isEditing ? () => {
-                        if (showAddFormDate) { setAddError("Please save or cancel the current form first."); return; }
-                        setAddError("");
-                        setEditingShiftId(shift.id);
-                        setSelectedEmployeeId("");
-                        setSelectedShiftId(settings.shifts[0]?.id ?? "");
-                      } : undefined}
-                      onDelete={inlineEdit && isEditing ? () => handleDelete(shift.id) : undefined}
-                    />
-                  )
-                ))}
-                {nightShifts.length === 0 && <p className="text-xs text-gray-200 text-center py-2">-</p>}
-              </div>
+
+                    {inlineEdit && showAddFormDate === dateStr + "-night" && (
+                      <div className="space-y-2 mb-2">
+                        <ShiftEmployeeSelector
+                          availableEmployees={availEmps}
+                          otherEmployees={otherEmps}
+                          unavailableEmployees={unavailEmps}
+                          selectedEmployeeId={selectedEmployeeId}
+                          assignedEmployeeNames={assignedNames}
+                          onSelect={setSelectedEmployeeId}
+                        />
+                        <select
+                          value={selectedShiftId}
+                          onChange={(e) => setSelectedShiftId(e.target.value)}
+                          className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
+                        >
+                          {settings.shifts.filter((s) => s.end === "closing").map((s) => (
+                            <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
+                          ))}
+                        </select>
+                        <div className="flex gap-1">
+                          <button onClick={() => handleSaveAdd(dateStr)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Add</button>
+                          <button onClick={() => { setShowAddFormDate(null); setAddError(""); }} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+                        </div>
+                      </div>
+                    )}
+
+                    {nightShifts.map((shift) => (
+                      inlineEdit && isEditing && editingShiftId === shift.id ? (
+                        <div key={shift.id} className="bg-gray-50 border border-gray-200 rounded-lg p-2 space-y-2">
+                          <ShiftEmployeeSelector
+                            availableEmployees={availEmps}
+                            otherEmployees={otherEmps}
+                            unavailableEmployees={unavailEmps}
+                            selectedEmployeeId={selectedEmployeeId || otherEmps.find((e) => e.name === shift.employeeName)?.id || ""}
+                            assignedEmployeeNames={assignedNames.filter((n) => n !== shift.employeeName)}
+                            onSelect={setSelectedEmployeeId}
+                          />
+                          <select
+                            value={selectedShiftId}
+                            onChange={(e) => setSelectedShiftId(e.target.value)}
+                            className="w-full border border-gray-300 rounded px-2 py-1 text-xs"
+                          >
+                            {settings.shifts.map((s) => (
+                              <option key={s.id} value={s.id}>{s.name} ({s.start})</option>
+                            ))}
+                          </select>
+                          <div className="flex gap-1">
+                            <button onClick={() => handleSaveEdit(shift.id, selectedEmployeeId, selectedShiftId)} disabled={!selectedEmployeeId} className="px-2 py-1 bg-blue-600 text-white rounded text-xs disabled:opacity-50">Save</button>
+                            <button onClick={() => setEditingShiftId(null)} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">Cancel</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <ShiftCard
+                          key={shift.id}
+                          employeeName={shift.employeeName}
+                          time={shift.time}
+                          type="night"
+                          onEdit={inlineEdit && isEditing ? () => {
+                            if (showAddFormDate) { setAddError("Please save or cancel the current form first."); return; }
+                            setAddError("");
+                            setEditingShiftId(shift.id);
+                            setSelectedEmployeeId("");
+                            setSelectedShiftId(settings.shifts[0]?.id ?? "");
+                          } : undefined}
+                          onDelete={inlineEdit && isEditing ? () => handleDelete(shift.id) : undefined}
+                        />
+                      )
+                    ))}
+                    {nightShifts.length === 0 && <p className="text-xs text-gray-200 text-center py-2">-</p>}
+                  </div>
+                </>
+              )}
             </div>
           );
 

@@ -9,7 +9,6 @@ import { mockShifts, getMondayOfWeek, formatWeekRange } from "@/lib/mockData";
 
 export default function SchedulePage() {
   const [weekStart, setWeekStart] = useState(() => getMondayOfWeek(new Date()));
-  const monthLabel = new Date().toLocaleString("default", { month: "long" });
   const scheduleRef = useRef<HTMLDivElement>(null);
 
   function goToPrevWeek() {
@@ -37,7 +36,7 @@ export default function SchedulePage() {
           href="/schedule/monthly"
           className="px-5 py-3 bg-orange-400 text-white rounded-lg hover:bg-orange-500 text-lg font-medium"
         >
-          {monthLabel} Schedule
+          Monthly View
         </Link>
       </div>
 
