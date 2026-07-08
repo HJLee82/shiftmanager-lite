@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { type Shift, formatDate } from "@/lib/mockData";
+import { loadSettings } from "@/lib/settingsStore";
 
 type Props = {
   year: number;
@@ -22,6 +23,7 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
   const days = getDaysInMonth(year, month);
   const firstDayOfWeek = new Date(year, month, 1).getDay();
   const todayStr = formatDate(new Date());
+  const settings = loadSettings();
 
   return (
     <div>
@@ -42,6 +44,8 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
           const dateStr = formatDate(date);
           const isToday = dateStr === todayStr;
           const dayShifts = shifts.filter((s) => s.date === dateStr);
+          const closure = settings.unavailableDates?.find((d) => d.date === dateStr);
+          const isStoreClosed = !!closure;
 
           const content = (
             <>
@@ -50,20 +54,30 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
               }`}>
                 {date.getDate()}
               </div>
-              {dayShifts.slice(0, 2).map((shift) => (
-                <div
-                  key={shift.id}
-                  className={`text-xs rounded px-1 py-0.5 truncate ${
-                    shift.startHour < 12
-                      ? "bg-blue-50 text-blue-600"
-                      : "bg-purple-50 text-purple-600"
-                  }`}
-                >
-                  {shift.employeeName.split(" ")[0]}
+
+              {isStoreClosed ? (
+                <div className="flex flex-col items-center mt-1 space-y-0.5">
+                  <span className="text-red-400 text-xs">🚫</span>
+                  <p className="text-xs text-red-400 truncate w-full text-center">{closure.reason}</p>
                 </div>
-              ))}
-              {dayShifts.length > 2 && (
-                <p className="text-xs text-gray-400">+{dayShifts.length - 2} more</p>
+              ) : (
+                <>
+                  {dayShifts.slice(0, 2).map((shift) => (
+                    <div
+                      key={shift.id}
+                      className={`text-xs rounded px-1 py-0.5 truncate ${
+                        shift.startHour < 12
+                          ? "bg-blue-50 text-blue-600"
+                          : "bg-purple-50 text-purple-600"
+                      }`}
+                    >
+                      {shift.employeeName.split(" ")[0]}
+                    </div>
+                  ))}
+                  {dayShifts.length > 2 && (
+                    <p className="text-xs text-gray-400">+{dayShifts.length - 2} more</p>
+                  )}
+                </>
               )}
             </>
           );
@@ -72,7 +86,9 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
             <button
               key={dateStr}
               onClick={() => onDateClick(dateStr)}
-              className="min-h-20 bg-white border border-gray-200 rounded-lg p-1.5 hover:shadow-sm transition-shadow flex flex-col gap-1 text-left w-full"
+              className={`min-h-20 border rounded-lg p-1.5 hover:shadow-sm transition-shadow flex flex-col gap-1 text-left w-full ${
+                isStoreClosed ? "bg-red-50 border-red-200" : "bg-white border-gray-200"
+              }`}
             >
               {content}
             </button>
@@ -80,7 +96,9 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
             <Link
               key={dateStr}
               href={`/schedule/${dateStr}`}
-              className="min-h-20 bg-white border border-gray-200 rounded-lg p-1.5 hover:shadow-sm transition-shadow flex flex-col gap-1"
+              className={`min-h-20 border rounded-lg p-1.5 hover:shadow-sm transition-shadow flex flex-col gap-1 ${
+                isStoreClosed ? "bg-red-50 border-red-200" : "bg-white border-gray-200"
+              }`}
             >
               {content}
             </Link>

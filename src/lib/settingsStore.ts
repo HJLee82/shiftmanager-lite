@@ -13,17 +13,22 @@ export type ShiftSlot = {
   end: string;     // "break time" or "closing"
 };
 
+export type StoreUnavailableDate = {
+  date: string;    // "2026-06-15"
+  reason: string;  // "Holiday", "Vacation" 등
+};
+
 export type StoreSettings = {
   storeHours: Record<DayOfWeek, DaySchedule>;
   breakTime: { start: string; end: string };
   shifts: ShiftSlot[];
+  unavailableDates: StoreUnavailableDate[];
 };
 
 const SETTINGS_KEY = "shiftmanager_settings";
 
 const DAYS: DayOfWeek[] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-// 기본값
 export const defaultSettings: StoreSettings = {
   storeHours: Object.fromEntries(
     DAYS.map((day) => [day, { open: false, openTime: "11:00am", closeTime: "9:00pm" }])
@@ -35,13 +40,17 @@ export const defaultSettings: StoreSettings = {
     { id: "3", name: "Night", start: "4:00pm", end: "closing" },
     { id: "4", name: "Night 2", start: "6:00pm", end: "closing" },
   ],
+  unavailableDates: [],
 };
 
 export function loadSettings(): StoreSettings {
   if (typeof window === "undefined") return defaultSettings;
   const raw = localStorage.getItem(SETTINGS_KEY);
   if (!raw) return defaultSettings;
-  return JSON.parse(raw) as StoreSettings;
+  const parsed = JSON.parse(raw) as StoreSettings;
+  // unavailableDates 없는 이전 버전 대응
+  if (!parsed.unavailableDates) parsed.unavailableDates = [];
+  return parsed;
 }
 
 export function saveSettings(settings: StoreSettings): void {
