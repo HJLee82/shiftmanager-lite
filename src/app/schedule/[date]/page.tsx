@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import DailySchedule from "@/components/schedule/DailySchedule";
-import ShiftEmployeeSelector from "@/components/schedule/ShiftEmployeeSelector";
 import { mockShifts, mockEmployees, type Shift } from "@/lib/mockData";
 import { loadSettings } from "@/lib/settingsStore";
 
@@ -35,29 +34,23 @@ export default function DailySchedulePage() {
   const { dayName, formatted } = getDateInfo(date);
   const settings = loadSettings();
 
-  // Store closure 체크
   const storeClosure = settings.unavailableDates?.find((d) => d.date === date);
   const isStoreClosed = !!storeClosure;
 
   const [shifts, setShifts] = useState<Shift[]>(mockShifts);
   const [isEditing, setIsEditing] = useState(false);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [addError, setAddError] = useState("");
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
-  const [selectedShiftId, setSelectedShiftId] = useState(settings.shifts[0]?.id ?? "");
 
   const availableEmployees = mockEmployees.filter(
-    (e) => e.availability.includes(dayName) && !e.unavailableDates.includes(date)
+    (e) => e.availability.some((a) => a.day === dayName) &&
+    !e.unavailableDates.includes(date)
   );
   const otherEmployees = mockEmployees.filter(
-    (e) => !e.availability.includes(dayName) || e.unavailableDates.includes(date)
+    (e) => !e.availability.some((a) => a.day === dayName) ||
+    e.unavailableDates.includes(date)
   );
   const unavailableEmployees = mockEmployees.filter((e) =>
     e.unavailableDates.includes(date)
   );
-  const assignedEmployeeNames = shifts
-    .filter((s) => s.date === date)
-    .map((s) => s.employeeName);
 
   function handleCopyPrevWeek() {
     const prevDate = getPrevWeekSameDay(date);
@@ -71,67 +64,77 @@ export default function DailySchedulePage() {
     ]);
   }
 
-  function handleSaveEdit(shiftId: string, employeeId: string, shiftSettingId: string) {
-    const employee = mockEmployees.find((e) => e.id === employeeId);
-    const shiftSetting = settings.shifts.find((s) => s.id === shiftSettingId);
-    if (!employee || !shiftSetting) return;
-
-    const startHour = parseInt(shiftSetting.start.replace(/am|pm/i, "").split(":")[0]);
-    const isPm = shiftSetting.start.toLowerCase().includes("pm");
-    const actualStartHour = isPm && startHour !== 12 ? startHour + 12 : startHour;
-
+  function handleSaveEdit(
+    shiftId: string,
+    roleId: string,
+    employeeId: string,
+    _shiftSettingId: string,
+    startTime?: string
+  ) {
     setShifts((prev) =>
       prev.map((s) =>
         s.id === shiftId
           ? {
               ...s,
-              employeeName: employee.name,
-              time: `${shiftSetting.start} - ${shiftSetting.end}`,
-              startHour: actualStartHour,
+              assignments: s.assignments.map((a) =>
+                a.roleId === roleId
+                  ? { ...a, employeeId, startTime: startTime || undefined }
+                  : a
+              ),
             }
           : s
       )
     );
   }
 
-  function handleAddShift() {
-    setAddError("");
-    setShowAddForm(true);
-    setSelectedEmployeeId("");
-    setSelectedShiftId(settings.shifts[0]?.id ?? "");
+  function handleDelete(shiftId: string, roleId?: string) {
+    if (!confirm("Remove this assignment?")) return;
+    setShifts((prev) =>
+      prev.map((s) =>
+        s.id === shiftId
+          ? {
+              ...s,
+              assignments: s.assignments.filter((a) => a.roleId !== roleId),
+            }
+          : s
+      )
+    );
   }
 
-  function handleSaveAdd() {
-    const employee = mockEmployees.find((e) => e.id === selectedEmployeeId);
-    const shiftSetting = settings.shifts.find((s) => s.id === selectedShiftId);
-    if (!employee || !shiftSetting) return;
-
-    const startHour = parseInt(shiftSetting.start.replace(/am|pm/i, "").split(":")[0]);
-    const isPm = shiftSetting.start.toLowerCase().includes("pm");
-    const actualStartHour = isPm && startHour !== 12 ? startHour + 12 : startHour;
-
-    const newShift: Shift = {
-      id: Date.now().toString(),
-      date,
-      employeeName: employee.name,
-      time: `${shiftSetting.start} - ${shiftSetting.end}`,
-      startHour: actualStartHour,
-    };
-
-    setShifts((prev) => [...prev, newShift]);
-    handleCancelAdd();
+  function handleAddEmployee(shiftId: string, employeeId: string, startTime?: string) {
+    setShifts((prev) =>
+      prev.map((s) =>
+        s.id === shiftId
+          ? {
+              ...s,
+              assignments: [...s.assignments, { employeeId, startTime }],
+            }
+          : s
+      )
+    );
   }
 
-  function handleCancelAdd() {
-    setShowAddForm(false);
-    setSelectedEmployeeId("");
-    setSelectedShiftId(settings.shifts[0]?.id ?? "");
-    setAddError("");
-  }
-
-  function handleDelete(id: string) {
-    if (!confirm("Delete this shift?")) return;
-    setShifts((prev) => prev.filter((s) => s.id !== id));
+  function handleAssignRole(shiftId: string, roleId: string, employeeId: string) {
+    setShifts((prev) =>
+      prev.map((s) =>
+        s.id === shiftId
+          ? {
+              ...s,
+              assignments: s.assignments.map((a) => {
+                // 기존에 이 role 가진 직원 → role 제거
+                if (a.roleId === roleId && a.employeeId !== employeeId) {
+                  return { ...a, roleId: undefined };
+                }
+                // 선택된 직원 → role 배정
+                if (a.employeeId === employeeId && employeeId !== "") {
+                  return { ...a, roleId };
+                }
+                return a;
+              }),
+            }
+          : s
+      )
+    );
   }
 
   return (
@@ -154,26 +157,12 @@ export default function DailySchedulePage() {
                 Copy Previous Week
               </button>
               {isEditing ? (
-                <>
-                  <button
-                    onClick={() => {
-                      if (showAddForm) {
-                        setAddError("Please save or cancel the current form first.");
-                        return;
-                      }
-                      handleAddShift();
-                    }}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
-                  >
-                    + Add Shift
-                  </button>
-                  <button
-                    onClick={() => { setIsEditing(false); handleCancelAdd(); }}
-                    className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
-                  >
-                    Done
-                  </button>
-                </>
+                <button
+                  onClick={() => setIsEditing(false)}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
+                >
+                  Done
+                </button>
               ) : (
                 <button
                   onClick={() => setIsEditing(true)}
@@ -198,59 +187,6 @@ export default function DailySchedulePage() {
         </div>
       )}
 
-      {/* Add error */}
-      {addError && (
-        <p className="text-sm text-red-500">{addError}</p>
-      )}
-
-      {/* Add Shift Form */}
-      {showAddForm && !isStoreClosed && (
-        <section className="bg-white border border-gray-200 rounded-lg p-4 space-y-4">
-          <h2 className="text-sm font-semibold text-gray-700">Add Shift</h2>
-
-          <ShiftEmployeeSelector
-            availableEmployees={availableEmployees}
-            otherEmployees={otherEmployees}
-            unavailableEmployees={unavailableEmployees}
-            selectedEmployeeId={selectedEmployeeId}
-            assignedEmployeeNames={assignedEmployeeNames}
-            onSelect={setSelectedEmployeeId}
-          />
-
-          <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">Shift</label>
-            <select
-              value={selectedShiftId}
-              onChange={(e) => setSelectedShiftId(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {settings.shifts.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.start})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              onClick={handleSaveAdd}
-              disabled={!selectedEmployeeId}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50"
-            >
-              Add
-            </button>
-            <button
-              onClick={handleCancelAdd}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm"
-            >
-              Cancel
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* Daily Schedule - 닫힌 날엔 표시 안 함 */}
       {!isStoreClosed && (
         <DailySchedule
           date={date}
@@ -261,6 +197,8 @@ export default function DailySchedulePage() {
           unavailableEmployees={unavailableEmployees}
           onSaveEdit={handleSaveEdit}
           onDelete={handleDelete}
+          onAddEmployee={handleAddEmployee}
+          onAssignRole={handleAssignRole}
         />
       )}
     </div>

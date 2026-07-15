@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toPng } from "html-to-image";
 
 type Props = {
-  targetRef: React.RefObject<HTMLDivElement>;
+  targetRef: React.RefObject<HTMLDivElement | null>;
   weekRange: string;
 };
 

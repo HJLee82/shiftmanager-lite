@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type Shift, formatDate } from "@/lib/mockData";
+import { type Shift, formatDate, mockEmployees } from "@/lib/mockData";
 import { loadSettings } from "@/lib/settingsStore";
 
 type Props = {
@@ -47,6 +47,17 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
           const closure = settings.unavailableDates?.find((d) => d.date === dateStr);
           const isStoreClosed = !!closure;
 
+          // 해당 날짜 배정된 직원 목록 (최대 2명만 표시)
+          const assignedEmployees = dayShifts.flatMap((shift) =>
+            shift.assignments
+              .filter((a) => a.employeeId)
+              .map((a) => {
+                const emp = mockEmployees.find((e) => e.id === a.employeeId);
+                return { emp, startHour: shift.startHour };
+              })
+              .filter((a) => a.emp !== undefined)
+          );
+
           const content = (
             <>
               <div className={`text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full ${
@@ -62,20 +73,20 @@ export default function MonthlySchedule({ year, month, shifts, onDateClick }: Pr
                 </div>
               ) : (
                 <>
-                  {dayShifts.slice(0, 2).map((shift) => (
+                  {assignedEmployees.slice(0, 2).map(({ emp, startHour }, idx) => (
                     <div
-                      key={shift.id}
+                      key={idx}
                       className={`text-xs rounded px-1 py-0.5 truncate ${
-                        shift.startHour < 12
+                        startHour < 12
                           ? "bg-blue-50 text-blue-600"
                           : "bg-purple-50 text-purple-600"
                       }`}
                     >
-                      {shift.employeeName.split(" ")[0]}
+                      {emp!.name.split(" ")[0]}
                     </div>
                   ))}
-                  {dayShifts.length > 2 && (
-                    <p className="text-xs text-gray-400">+{dayShifts.length - 2} more</p>
+                  {assignedEmployees.length > 2 && (
+                    <p className="text-xs text-gray-400">+{assignedEmployees.length - 2} more</p>
                   )}
                 </>
               )}

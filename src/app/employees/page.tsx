@@ -1,11 +1,6 @@
 import Link from "next/link";
 import ProfileAvatar from "@/components/employees/ProfileAvatar";
-
-const mockEmployees = [
-  { id: "1", name: "Alice Johnson", role: "Server" },
-  { id: "2", name: "Bob Smith", role: "Cook" },
-  { id: "3", name: "Carol White", role: "Host" },
-];
+import { mockEmployees } from "@/lib/mockData";
 
 export default function EmployeesPage() {
   return (

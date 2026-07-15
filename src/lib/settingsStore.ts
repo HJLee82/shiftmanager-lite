@@ -2,20 +2,25 @@ export type DayOfWeek = "Sun" | "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat";
 
 export type DaySchedule = {
   open: boolean;
-  openTime: string;  // "11:00am"
-  closeTime: string; // "9:00pm"
+  openTime: string;
+  closeTime: string;
 };
 
 export type ShiftSlot = {
   id: string;
-  name: string;    // "open team", "morning", "night", "night2"
-  start: string;   // "10:30am" or "break time"
-  end: string;     // "break time" or "closing"
+  name: string;
+  start: string;
+  end: string;
 };
 
 export type StoreUnavailableDate = {
-  date: string;    // "2026-06-15"
-  reason: string;  // "Holiday", "Vacation" 등
+  date: string;
+  reason: string;
+};
+
+export type Role = {
+  id: string;
+  name: string;
 };
 
 export type StoreSettings = {
@@ -23,6 +28,7 @@ export type StoreSettings = {
   breakTime: { start: string; end: string };
   shifts: ShiftSlot[];
   unavailableDates: StoreUnavailableDate[];
+  roles: Role[];
 };
 
 const SETTINGS_KEY = "shiftmanager_settings";
@@ -41,6 +47,11 @@ export const defaultSettings: StoreSettings = {
     { id: "4", name: "Night 2", start: "6:00pm", end: "closing" },
   ],
   unavailableDates: [],
+  roles: [
+    { id: "r1", name: "Host" },
+    { id: "r2", name: "Center" },
+    { id: "r3", name: "Banchan" },
+  ],
 };
 
 export function loadSettings(): StoreSettings {
@@ -48,8 +59,8 @@ export function loadSettings(): StoreSettings {
   const raw = localStorage.getItem(SETTINGS_KEY);
   if (!raw) return defaultSettings;
   const parsed = JSON.parse(raw) as StoreSettings;
-  // unavailableDates 없는 이전 버전 대응
   if (!parsed.unavailableDates) parsed.unavailableDates = [];
+  if (!parsed.roles) parsed.roles = defaultSettings.roles;
   return parsed;
 }
 
