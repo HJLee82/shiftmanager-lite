@@ -30,7 +30,7 @@ export type ShiftAssignment = {
 
 export const mockEmployees: Employee[] = [
   {
-    id: "1", name: "Taeyoon", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000001", name: "Taeyoon", isTrainee: false,
     availability: [
       { day: "Wed", allDay: true },
       { day: "Sat", allDay: true },
@@ -40,7 +40,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "2", name: "Somi", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000002", name: "Somi", isTrainee: false,
     availability: [
       { day: "Wed", allDay: false, startHour: 16, endType: "closing" },
       { day: "Thu", allDay: false, startHour: 16, endType: "closing" },
@@ -51,7 +51,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "3", name: "Taewon", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000003", name: "Taewon", isTrainee: false,
     availability: [
       { day: "Fri", allDay: true },
       { day: "Sat", allDay: true },
@@ -61,7 +61,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "4", name: "Sarang", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000004", name: "Sarang", isTrainee: false,
     availability: [
       { day: "Wed", allDay: false, startHour: 16, endType: "closing" },
       { day: "Thu", allDay: false, startHour: 16, endType: "closing" },
@@ -72,7 +72,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "5", name: "Hyejin", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000005", name: "Hyejin", isTrainee: false,
     availability: [
       { day: "Wed", allDay: false, startHour: 16, endType: "closing" },
       { day: "Thu", allDay: false, startHour: 16, endType: "closing" },
@@ -83,7 +83,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "6", name: "Yejun", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000006", name: "Yejun", isTrainee: false,
     availability: [
       { day: "Wed", allDay: true },
       { day: "Fri", allDay: true },
@@ -92,7 +92,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "7", name: "Aaron", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000007", name: "Aaron", isTrainee: false,
     availability: [
       { day: "Wed", allDay: true },
       { day: "Thu", allDay: true },
@@ -102,7 +102,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "8", name: "Bicky", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000008", name: "Bicky", isTrainee: false,
     availability: [
       { day: "Wed", allDay: true },
       { day: "Sat", allDay: false, startHour: 10.5, endType: "break" },
@@ -110,7 +110,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "9", name: "Nee", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000009", name: "Nee", isTrainee: false,
     availability: [
       { day: "Wed", allDay: false, startHour: 16, endType: "closing" },
       { day: "Thu", allDay: false, startHour: 16, endType: "closing" },
@@ -119,7 +119,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "10", name: "Tommy", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000010", name: "Tommy", isTrainee: false,
     availability: [
       { day: "Wed", allDay: false, startHour: 16, endType: "closing" },
       { day: "Thu", allDay: false, startHour: 16, endType: "closing" },
@@ -129,14 +129,14 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "11", name: "Ellie", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000011", name: "Ellie", isTrainee: false,
     availability: [
       { day: "Sun", allDay: true },
     ],
     unavailableDates: [],
   },
   {
-    id: "12", name: "Lany", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000012", name: "Lany", isTrainee: false,
     availability: [
       { day: "Fri", allDay: false, startHour: 18, endType: "closing" },
       { day: "Sat", allDay: true },
@@ -145,7 +145,7 @@ export const mockEmployees: Employee[] = [
     unavailableDates: [],
   },
   {
-    id: "13", name: "Junsung", isTrainee: false,
+    id: "00000000-0000-0000-0000-000000000013", name: "Junsung", isTrainee: false,
     availability: [
       { day: "Fri", allDay: false, startHour: 16, endType: "closing" },
       { day: "Sat", allDay: true },
@@ -155,116 +155,112 @@ export const mockEmployees: Employee[] = [
 ];
 
 export const mockShifts: Shift[] = [
-  // 7/8 Wed Morning (AM1+AM2 합침)
+  // 7/8 Wed Morning
   {
     id: "m-2026-07-08", date: "2026-07-08", time: "10:30am - 3pm", startHour: 10,
     assignments: [
-      { roleId: "r1", employeeId: "7", startTime: "11:00am" },  // Aaron - H
-      { roleId: "r2", employeeId: "1", startTime: "10:30am" },  // Taeyoon - C
-      { roleId: "r3", employeeId: "8", startTime: "10:30am" },  // Bicky - B
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000007", startTime: "11:00am" },  // Aaron - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000001", startTime: "10:30am" },  // Taeyoon - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000008", startTime: "10:30am" },  // Bicky - B
     ],
   },
   // 7/8 Wed Night
   {
     id: "n-2026-07-08", date: "2026-07-08", time: "4:00pm - closing", startHour: 16,
     assignments: [
-      { roleId: "r1", employeeId: "1" },                        // Taeyoon - H
-      { roleId: "r2", employeeId: "9", startTime: "4:00pm" },   // Nee - C
-      { roleId: "r3", employeeId: "8" },                        // Bicky - B
-      { employeeId: "7" },                        // Aaron 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000001" },  // Taeyoon - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000009", startTime: "4:00pm" },  // Nee - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000008" },  // Bicky - B
+      { employeeId: "00000000-0000-0000-0000-000000000007" },  // Aaron
     ],
   },
-
   // 7/9 Thu Morning
   {
     id: "m-2026-07-09", date: "2026-07-09", time: "10:30am - 3pm", startHour: 10,
     assignments: [
-      { roleId: "r1", employeeId: "8", startTime: "11:00am" },  // Bicky - H
-      { roleId: "r2", employeeId: "7", startTime: "10:30am" },  // Aaron - C
-      { roleId: "r3", employeeId: "13", startTime: "10:30am" }, // Junsung - B
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000008", startTime: "11:00am" },  // Bicky - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000007", startTime: "10:30am" },  // Aaron - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000013", startTime: "10:30am" }, // Junsung - B
     ],
   },
   // 7/9 Thu Night
   {
     id: "n-2026-07-09", date: "2026-07-09", time: "4:00pm - closing", startHour: 16,
     assignments: [
-      { roleId: "r1", employeeId: "13" },                       // Junsung - H
-      { roleId: "r2", employeeId: "8" },                        // Bicky - C
-      { roleId: "r3", employeeId: "5", startTime: "4:00pm" },   // Hyejin - B
-      { employeeId: "7" },                        // Aaron 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000013" },  // Junsung - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000008" },  // Bicky - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000005", startTime: "4:00pm" },  // Hyejin - B
+      { employeeId: "00000000-0000-0000-0000-000000000007" },  // Aaron
     ],
   },
-
   // 7/10 Fri Morning
   {
     id: "m-2026-07-10", date: "2026-07-10", time: "10:30am - 3pm", startHour: 10,
     assignments: [
-      { roleId: "r1", employeeId: "7", startTime: "12:00pm" },  // Aaron - H
-      { roleId: "r2", employeeId: "2", startTime: "11:00am" },  // Somi - C
-      { roleId: "r3", employeeId: "5", startTime: "10:30am" },  // Hyejin - B
-      { employeeId: "1", startTime: "10:30am" },  // Taeyoon 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000007", startTime: "12:00pm" },  // Aaron - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000002", startTime: "11:00am" },  // Somi - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000005", startTime: "10:30am" },  // Hyejin - B
+      { employeeId: "00000000-0000-0000-0000-000000000001", startTime: "10:30am" },  // Taeyoon
     ],
   },
   // 7/10 Fri Night
   {
     id: "n-2026-07-10", date: "2026-07-10", time: "4:00pm - closing", startHour: 16,
     assignments: [
-      { roleId: "r1", employeeId: "13", startTime: "4:00pm" },  // Junsung - H
-      { roleId: "r2", employeeId: "9", startTime: "4:00pm" },   // Nee - C
-      { roleId: "r3", employeeId: "2" },                        // Somi - B
-      { employeeId: "7" },                        // Aaron 
-      { employeeId: "5" },                        // Hyejin 
-      { employeeId: "12", startTime: "6:00pm" },  // Lany
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000013", startTime: "4:00pm" },  // Junsung - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000009", startTime: "4:00pm" },  // Nee - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000002" },  // Somi - B
+      { employeeId: "00000000-0000-0000-0000-000000000007" },  // Aaron
+      { employeeId: "00000000-0000-0000-0000-000000000005" },  // Hyejin
+      { employeeId: "00000000-0000-0000-0000-000000000012", startTime: "6:00pm" },  // Lany
     ],
   },
-
   // 7/11 Sat Morning
   {
     id: "m-2026-07-11", date: "2026-07-11", time: "10:30am - 3pm", startHour: 10,
     assignments: [
-      { roleId: "r1", employeeId: "1", startTime: "11:00am" },  // Taeyoon - H
-      { roleId: "r2", employeeId: "12", startTime: "11:00am" }, // Lany - C
-      { roleId: "r3", employeeId: "5", startTime: "11:00am" },  // Hyejin - B
-      { employeeId: "13", startTime: "10:30am" }, // Junsung 
-      { employeeId: "4", startTime: "10:30am" },  // Sarang 
-      { employeeId: "7", startTime: "11:00am" },  // Aaron 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000001", startTime: "11:00am" },  // Taeyoon - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000012", startTime: "11:00am" }, // Lany - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000005", startTime: "11:00am" },  // Hyejin - B
+      { employeeId: "00000000-0000-0000-0000-000000000013", startTime: "10:30am" }, // Junsung
+      { employeeId: "00000000-0000-0000-0000-000000000004", startTime: "10:30am" },  // Sarang
+      { employeeId: "00000000-0000-0000-0000-000000000007", startTime: "11:00am" },  // Aaron
     ],
   },
   // 7/11 Sat Night
   {
     id: "n-2026-07-11", date: "2026-07-11", time: "4:00pm - closing", startHour: 16,
     assignments: [
-      { roleId: "r1", employeeId: "1" },                        // Taeyoon - H
-      { roleId: "r2", employeeId: "2", startTime: "3:45pm" },   // Somi - C
-      { roleId: "r3", employeeId: "9", startTime: "6:00pm" },   // Nee - B
-      { employeeId: "5" },                        // Hyejin 
-      { employeeId: "12" },                       // Lany 
-      { employeeId: "13" },                       // Junsung 
-      { employeeId: "4" },                        // Sarang 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000001" },  // Taeyoon - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000002", startTime: "3:45pm" },  // Somi - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000009", startTime: "6:00pm" },  // Nee - B
+      { employeeId: "00000000-0000-0000-0000-000000000005" },  // Hyejin
+      { employeeId: "00000000-0000-0000-0000-000000000012" },  // Lany
+      { employeeId: "00000000-0000-0000-0000-000000000013" },  // Junsung
+      { employeeId: "00000000-0000-0000-0000-000000000004" },  // Sarang
     ],
   },
-
   // 7/12 Sun Morning
   {
     id: "m-2026-07-12", date: "2026-07-12", time: "10:30am - 3pm", startHour: 10,
     assignments: [
-      { roleId: "r1", employeeId: "4", startTime: "11:00am" },  // Sarang - H
-      { roleId: "r2", employeeId: "12", startTime: "11:00am" }, // Lany - C
-      { roleId: "r3", employeeId: "11", startTime: "10:30am" }, // Ellie - B
-      { employeeId: "10", startTime: "10:30am" }, // Tommy 
-      { employeeId: "5" },                        // Hyejin 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000004", startTime: "11:00am" },  // Sarang - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000012", startTime: "11:00am" }, // Lany - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000011", startTime: "10:30am" }, // Ellie - B
+      { employeeId: "00000000-0000-0000-0000-000000000010", startTime: "10:30am" }, // Tommy
+      { employeeId: "00000000-0000-0000-0000-000000000005" },  // Hyejin
     ],
   },
   // 7/12 Sun Night
   {
     id: "n-2026-07-12", date: "2026-07-12", time: "4:00pm - closing", startHour: 16,
     assignments: [
-      { roleId: "r1", employeeId: "4" },                        // Sarang - H
-      { roleId: "r2", employeeId: "2", startTime: "3:00pm" },   // Somi - C
-      { roleId: "r3", employeeId: "11" },                       // Ellie - B
-      { employeeId: "12" },                       // Lany 
-      { employeeId: "5" },                        // Hyejin 
-      { employeeId: "10" },                       // Tommy 
+      { roleId: "r1", employeeId: "00000000-0000-0000-0000-000000000004" },  // Sarang - H
+      { roleId: "r2", employeeId: "00000000-0000-0000-0000-000000000002", startTime: "3:00pm" },  // Somi - C
+      { roleId: "r3", employeeId: "00000000-0000-0000-0000-000000000011" },  // Ellie - B
+      { employeeId: "00000000-0000-0000-0000-000000000012" },  // Lany
+      { employeeId: "00000000-0000-0000-0000-000000000005" },  // Hyejin
+      { employeeId: "00000000-0000-0000-0000-000000000010" },  // Tommy
     ],
   },
 ];
