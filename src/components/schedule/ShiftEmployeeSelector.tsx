@@ -1,4 +1,5 @@
 import { type Employee } from "@/lib/mockData";
+import { loadSettings } from "@/lib/settingsStore";
 
 type Props = {
   availableEmployees: Employee[];
@@ -6,7 +7,9 @@ type Props = {
   unavailableEmployees: Employee[];
   selectedEmployeeId: string;
   assignedEmployeeNames: string[];
+  selectedRoleId: string;
   onSelect: (id: string) => void;
+  onRoleSelect: (roleId: string) => void;
 };
 
 function getValidationMessage(
@@ -22,22 +25,25 @@ function getValidationMessage(
   const selected = allEmployees.find((e) => e.id === selectedEmployeeId);
   if (!selected) return null;
 
-  // 중복 배정 체크
   if (assignedEmployeeNames.includes(selected.name)) {
     return { message: `${selected.name} is already assigned on this date.`, type: "error" };
   }
 
-  // unavailability 체크
   if (unavailableEmployees.some((e) => e.id === selectedEmployeeId)) {
     return { message: `${selected.name} is marked unavailable on this date.`, type: "warning" };
   }
 
-  // availability 체크 (Others에서 선택한 경우)
   if (otherEmployees.some((e) => e.id === selectedEmployeeId)) {
     return { message: `${selected.name} is not available on this day of the week.`, type: "warning" };
   }
 
   return null;
+}
+
+function getEmployeeLabel(emp: Employee, assignedEmployeeNames: string[]): string {
+  const traineeLabel = emp.isTrainee ? " [Trainee]" : "";
+  const assignedLabel = assignedEmployeeNames.includes(emp.name) ? " — assigned" : "";
+  return `${emp.name}${traineeLabel}${assignedLabel}`;
 }
 
 export default function ShiftEmployeeSelector({
@@ -46,8 +52,11 @@ export default function ShiftEmployeeSelector({
   unavailableEmployees,
   selectedEmployeeId,
   assignedEmployeeNames,
+  selectedRoleId,
   onSelect,
+  onRoleSelect,
 }: Props) {
+  const settings = loadSettings();
   const validation = getValidationMessage(
     selectedEmployeeId,
     availableEmployees,
@@ -75,7 +84,7 @@ export default function ShiftEmployeeSelector({
                   value={emp.id}
                   disabled={assignedEmployeeNames.includes(emp.name)}
                 >
-                  {emp.name} ({emp.role}){assignedEmployeeNames.includes(emp.name) ? " — assigned" : ""}
+                  {getEmployeeLabel(emp, assignedEmployeeNames)}
                 </option>
               ))}
             </select>
@@ -96,7 +105,24 @@ export default function ShiftEmployeeSelector({
                   value={emp.id}
                   disabled={assignedEmployeeNames.includes(emp.name)}
                 >
-                  {emp.name} ({emp.role}){assignedEmployeeNames.includes(emp.name) ? " — assigned" : ""}
+                  {getEmployeeLabel(emp, assignedEmployeeNames)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Role 선택 */}
+          <div>
+            <label className="block text-xs font-medium text-gray-500 mb-1">Role</label>
+            <select
+              value={selectedRoleId}
+              onChange={(e) => onRoleSelect(e.target.value)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">No role</option>
+              {settings.roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
                 </option>
               ))}
             </select>

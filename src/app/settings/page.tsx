@@ -13,6 +13,7 @@ import {
 import { useStore } from "@/context/StoreContext";
 import StoreSelector from "@/components/StoreSelector";
 import StoreUnavailabilitySection from "@/components/StoreUnavailabilitySection";
+import RoleManagementSection from "@/components/RoleManagementSection";
 
 export default function SettingsPage() {
   const { selectedStore } = useStore();
@@ -260,6 +261,12 @@ export default function SettingsPage() {
       <StoreUnavailabilitySection
         unavailableDates={settings.unavailableDates}
         onChange={handleUnavailableDates}
+      />
+
+      {/* Role Management */}
+      <RoleManagementSection
+        roles={settings.roles}
+        onChange={(roles) => setSettings((prev) => ({ ...prev, roles }))}
       />
 
       {/* Save Button */}

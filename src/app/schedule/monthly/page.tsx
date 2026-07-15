@@ -29,14 +29,14 @@ export default function MonthlySchedulePage() {
   function getAvailableEmployees(dateStr: string) {
     const dayName = DAY_NAMES[new Date(dateStr + "T00:00:00").getDay()];
     return mockEmployees.filter(
-      (e) => e.availability.includes(dayName) && !e.unavailableDates.includes(dateStr)
+      (e) => e.availability.some((a) => a.day === dayName) && !e.unavailableDates.includes(dateStr)
     );
   }
 
   function getOtherEmployees(dateStr: string) {
     const dayName = DAY_NAMES[new Date(dateStr + "T00:00:00").getDay()];
     return mockEmployees.filter(
-      (e) => !e.availability.includes(dayName) || e.unavailableDates.includes(dateStr)
+      (e) => !e.availability.some((a) => a.day === dayName) || e.unavailableDates.includes(dateStr)
     );
   }
 
@@ -81,7 +81,6 @@ export default function MonthlySchedulePage() {
         onDateClick={handleDateClick}
       />
 
-      {/* 선택된 주 weekly schedule */}
       {selectedWeekStart && (
         <div className="space-y-3">
           <h2 className="text-lg font-semibold text-gray-700">
@@ -94,7 +93,6 @@ export default function MonthlySchedulePage() {
             onShiftsChange={setShifts}
             availableEmployeesByDate={getAvailableEmployees}
             otherEmployeesByDate={getOtherEmployees}
-            unavailableEmployeesByDate={getUnavailableEmployees}
           />
         </div>
       )}
