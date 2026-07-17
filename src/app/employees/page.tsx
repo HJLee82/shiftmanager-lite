@@ -1,8 +1,24 @@
 import Link from "next/link";
 import ProfileAvatar from "@/components/employees/ProfileAvatar";
+import { fetchEmployees } from "@/lib/supabase";
 import { mockEmployees } from "@/lib/mockData";
 
-export default function EmployeesPage() {
+export default async function EmployeesPage() {
+  const dbEmployees = await fetchEmployees().catch(() => null);
+
+  const employees = dbEmployees
+    ? dbEmployees.map((dbEmp) => {
+        const mock = mockEmployees.find((m) => m.id === dbEmp.id);
+        return {
+          id: dbEmp.id,
+          name: dbEmp.name,
+          isTrainee: dbEmp.isTrainee,
+          availability: mock?.availability ?? [],
+          unavailableDates: mock?.unavailableDates ?? [],
+        };
+      })
+    : mockEmployees;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -18,7 +34,7 @@ export default function EmployeesPage() {
 
       {/* Employee List */}
       <ul className="space-y-3">
-        {mockEmployees.map((employee) => (
+        {employees.map((employee) => (
           <li key={employee.id}>
             <Link
               href={`/employees/${employee.id}`}
@@ -28,7 +44,9 @@ export default function EmployeesPage() {
                 <ProfileAvatar name={employee.name} size="sm" />
                 <div>
                   <p className="font-medium text-gray-800">{employee.name}</p>
-                  <p className="text-sm text-gray-400">{employee.role}</p>
+                  {employee.isTrainee && (
+                    <p className="text-sm text-yellow-500">Trainee</p>
+                  )}
                 </div>
               </div>
               <span className="text-gray-400">→</span>

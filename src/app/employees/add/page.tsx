@@ -30,7 +30,7 @@ export default function AddEmployeePage() {
   const router = useRouter();
   const [settings, setSettings] = useState<StoreSettings | null>(null);
   const [name, setName] = useState("");
-  const [role, setRole] = useState("");
+  const [isTrainee, setIsTrainee] = useState(false);
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [unavailability, setUnavailability] = useState<UnavailableEntry[]>([]);
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -86,7 +86,7 @@ export default function AddEmployeePage() {
       setError("Employee name is required.");
       return;
     }
-    console.log({ name, role, availability, unavailability });
+    console.log({ name, isTrainee, availability, unavailability });
     router.push("/employees");
   }
 
@@ -110,10 +110,10 @@ export default function AddEmployeePage() {
           <h2 className="text-lg font-semibold text-gray-700 mb-4">Employee Info</h2>
           <EmployeeForm
             name={name}
-            role={role}
+            isTrainee={isTrainee}
             isEditing={true}
             onNameChange={setName}
-            onRoleChange={setRole}
+            onTraineeChange={setIsTrainee}
           />
           {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
         </section>
