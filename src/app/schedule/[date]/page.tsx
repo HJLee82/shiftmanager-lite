@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import DailySchedule from "@/components/schedule/DailySchedule";
 import { mockShifts, mockEmployees, type Shift } from "@/lib/mockData";
 import { loadSettings } from "@/lib/settingsStore";
+import { fetchSchedules } from "@/lib/supabase";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -25,7 +26,10 @@ function getDateInfo(dateStr: string) {
 function getPrevWeekSameDay(dateStr: string): string {
   const date = new Date(dateStr + "T00:00:00");
   date.setDate(date.getDate() - 7);
-  return date.toISOString().split("T")[0];
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export default function DailySchedulePage() {
@@ -37,8 +41,20 @@ export default function DailySchedulePage() {
   const storeClosure = settings.unavailableDates?.find((d) => d.date === date);
   const isStoreClosed = !!storeClosure;
 
-  const [shifts, setShifts] = useState<Shift[]>(mockShifts);
+  const [shifts, setShifts] = useState<Shift[]>([]);
   const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    async function loadSchedules() {
+      try {
+        const data = await fetchSchedules(date, date);
+        setShifts(data.length > 0 ? data : mockShifts.filter((s) => s.date === date));
+      } catch {
+        setShifts(mockShifts.filter((s) => s.date === date));
+      }
+    }
+    loadSchedules();
+  }, [date]);
 
   const availableEmployees = mockEmployees.filter(
     (e) => e.availability.some((a) => a.day === dayName) &&
@@ -54,10 +70,9 @@ export default function DailySchedulePage() {
 
   function handleCopyPrevWeek() {
     const prevDate = getPrevWeekSameDay(date);
-    const prevShifts = mockShifts
+    const prevShifts = shifts
       .filter((s) => s.date === prevDate)
       .map((s) => ({ ...s, id: Date.now().toString() + s.id, date }));
-
     setShifts((prev) => [
       ...prev.filter((s) => s.date !== date),
       ...prevShifts,
@@ -121,11 +136,9 @@ export default function DailySchedulePage() {
           ? {
               ...s,
               assignments: s.assignments.map((a) => {
-                // 기존에 이 role 가진 직원 → role 제거
                 if (a.roleId === roleId && a.employeeId !== employeeId) {
                   return { ...a, roleId: undefined };
                 }
-                // 선택된 직원 → role 배정
                 if (a.employeeId === employeeId && employeeId !== "") {
                   return { ...a, roleId };
                 }
@@ -139,7 +152,6 @@ export default function DailySchedulePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/schedule" className="text-sm text-gray-500 hover:text-gray-700">
@@ -176,7 +188,6 @@ export default function DailySchedulePage() {
         </div>
       </div>
 
-      {/* Store Closure Banner */}
       {isStoreClosed && (
         <div className="bg-red-50 border border-red-200 rounded-lg px-5 py-4 flex items-center gap-3">
           <span className="text-red-500 text-xl">🚫</span>
